@@ -56,20 +56,21 @@ int	ft_printf(const char *format, ...)
 	int		count;
 	int		result;
 
-	if (!format)
-		return (-1);
 	i = 0;
 	count = 0;
 	va_start(args, format);
 	while (format[i])
 	{
-		result = ft_process_format(format, &i, &args);
+		if (format[i] == '%' && !format[i + 1])
+			return (va_end(args), -1);
+		if (format[i] == '%')
+			result = ft_handle_format(format[++i], args);
+		else
+			result = write(1, &format[i], 1);
 		if (result == -1)
-		{
-			va_end(args);
-			return (-1);
-		}
+			return (va_end(args), -1);
 		count += result;
+		i++;
 	}
 	va_end(args);
 	return (count);
