@@ -31,24 +31,6 @@ static int	ft_handle_format(char c, va_list *args)
 		return (ft_printf_char('%'));
 	return (0);
 }
-
-static int	ft_process_format(const char *format, int *i, va_list *args)
-{
-	int	result;
-
-	if (format[*i] == '%' && format[*i + 1])
-	{
-		result = ft_handle_format(format[*i + 1], args);
-		*i += 2;
-	}
-	else
-	{
-		result = write(1, &format[*i], 1);
-		(*i)++;
-	}
-	return (result);
-}
-
 int	ft_printf(const char *format, ...)
 {
 	va_list	args;
@@ -56,21 +38,20 @@ int	ft_printf(const char *format, ...)
 	int		count;
 	int		result;
 
+	if (!format)
+		return (-1);
 	i = 0;
 	count = 0;
 	va_start(args, format);
 	while (format[i])
 	{
-		if (format[i] == '%' && !format[i + 1])
-			return (va_end(args), -1);
-		if (format[i] == '%')
-			result = ft_handle_format(format[++i], args);
-		else
-			result = write(1, &format[i], 1);
+		result = ft_process_format(format, &i, &args);
 		if (result == -1)
-			return (va_end(args), -1);
+		{
+			va_end(args);
+			return (-1);
+		}
 		count += result;
-		i++;
 	}
 	va_end(args);
 	return (count);
